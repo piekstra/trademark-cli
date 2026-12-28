@@ -262,7 +262,7 @@ pub fn case(c: &Case, whole: bool) -> String {
 
 fn deadline(out: &mut String, d: &Deadline) {
     let when = match (&d.due, &d.opens) {
-        (Some(due), _) => format!("{due}{}", if d.overdue { " (PASSED)" } else { "" }),
+        (Some(due), _) => format!("{due}{}", if d.due_passed { " (PASSED)" } else { "" }),
         (None, Some(opens)) => format!("from {opens}, optional"),
         (None, None) => "no date".into(),
     };
@@ -271,7 +271,13 @@ fn deadline(out: &mut String, d: &Deadline) {
         line!(out, "    opens {opens}");
     }
     if let Some(latest) = &d.latest {
-        line!(out, "    at the latest, with a fee: {latest}");
+        let how = if d.latest_needs_extension {
+            "with every extension, each asked for in time and paid"
+        } else {
+            "at the latest, with a fee"
+        };
+        let gone = if d.overdue { " (PASSED)" } else { "" };
+        line!(out, "    {how}: {latest}{gone}");
     }
     line!(out, "    counted from: {}", tidy(&d.from));
     line!(out, "    rule: {}", d.rule);
