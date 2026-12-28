@@ -11,6 +11,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # The cli-common crates share one tag and are moved together, by hand.
+    ignore:
+      - dependency-name: "pk-cli-*"
     groups:
       crates:
         patterns: ["*"]
