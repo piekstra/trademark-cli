@@ -1,0 +1,24 @@
+{
+  "took": 3,
+  "timedOut": false,
+  "shardsTotal": 5,
+  "shardsSuccessful": 5,
+  "shardsSkipped": 0,
+  "shardsFailed": 0,
+  "hits": {
+    "totalValue": 9999999,
+    "totalRelation": "eq",
+    "maxScore": null,
+    "hits": [
+      {
+        "index": "tmsearch-index-v2",
+        "type": "_doc",
+        "id": "90000010",
+        "score": null,
+        "source": {
+          "filedDate": "@TODAY@T00:00:00"
+        }
+      }
+    ]
+  }
+}

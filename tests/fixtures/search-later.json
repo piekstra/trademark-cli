@@ -1,0 +1,187 @@
+{
+  "took": 3,
+  "timedOut": false,
+  "shardsTotal": 5,
+  "shardsSuccessful": 5,
+  "shardsSkipped": 0,
+  "shardsFailed": 0,
+  "hits": {
+    "totalValue": 5,
+    "totalRelation": "eq",
+    "maxScore": null,
+    "hits": [
+      {
+        "index": "tmsearch-index-v2",
+        "type": "_doc",
+        "id": "90000009",
+        "score": null,
+        "source": {
+          "abandonDate": null,
+          "alive": true,
+          "cancelDate": null,
+          "currentBasis": [
+            "1b"
+          ],
+          "filedDate": "2026-01-15T00:00:00",
+          "goodsAndServices": [
+            "IC 021: Tea sets."
+          ],
+          "internationalClass": [
+            "IC 021"
+          ],
+          "ownerName": [
+            "Newcomer Example LLC (LIMITED LIABILITY COMPANY; UTAH, USA)"
+          ],
+          "publishForOppositionDate": null,
+          "registrationDate": null,
+          "registrationId": null,
+          "registrationType": [
+            "PRINCIPAL"
+          ],
+          "statusCode": 630,
+          "statusDescription": "NEW APPLICATION - RECORD INITIALIZED NOT ASSIGNED TO EXAMINER",
+          "translate": null,
+          "wordmark": "THE PURPLE TEAPOTS"
+        }
+      },
+      {
+        "index": "tmsearch-index-v2",
+        "type": "_doc",
+        "id": "90000001",
+        "score": null,
+        "source": {
+          "abandonDate": null,
+          "alive": true,
+          "cancelDate": null,
+          "currentBasis": [
+            "1b"
+          ],
+          "filedDate": "2024-02-01T00:00:00",
+          "goodsAndServices": [
+            "IC 021: Teapots; tea cups."
+          ],
+          "internationalClass": [
+            "IC 021"
+          ],
+          "ownerName": [
+            "EXAMPLE KITCHENS LLC (LIMITED LIABILITY COMPANY; OHIO, USA)"
+          ],
+          "publishForOppositionDate": "2024-11-05",
+          "registrationDate": "2025-01-21",
+          "registrationId": "7000001",
+          "registrationType": [
+            "PRINCIPAL"
+          ],
+          "statusCode": 630,
+          "statusDescription": "REGISTERED",
+          "translate": null,
+          "wordmark": "PURPLE TEAPOT"
+        }
+      },
+      {
+        "index": "tmsearch-index-v2",
+        "type": "_doc",
+        "id": "90000002",
+        "score": null,
+        "source": {
+          "abandonDate": null,
+          "alive": true,
+          "cancelDate": null,
+          "currentBasis": [
+            "1b"
+          ],
+          "filedDate": "2025-06-10T00:00:00",
+          "goodsAndServices": [
+            "IC 016: Printed books for children.",
+            "(CANCELLED) IC 021: Mugs."
+          ],
+          "internationalClass": [
+            "IC 016",
+            "(CANCELLED) IC 021"
+          ],
+          "ownerName": [
+            "Sample Books Inc. (CORPORATION; IOWA, USA)"
+          ],
+          "publishForOppositionDate": null,
+          "registrationDate": null,
+          "registrationId": null,
+          "registrationType": [
+            "PRINCIPAL"
+          ],
+          "statusCode": 630,
+          "statusDescription": "NON-FINAL ACTION - MAILED",
+          "translate": null,
+          "wordmark": "PURPEL TEEPOT PRESS"
+        }
+      },
+      {
+        "index": "tmsearch-index-v2",
+        "type": "_doc",
+        "id": "90000003",
+        "score": null,
+        "source": {
+          "abandonDate": null,
+          "alive": true,
+          "cancelDate": null,
+          "currentBasis": [
+            "1b"
+          ],
+          "filedDate": "2023-03-03T00:00:00",
+          "goodsAndServices": [
+            "IC 012: Bicycles."
+          ],
+          "internationalClass": [
+            "IC 012"
+          ],
+          "ownerName": [
+            "Placeholder Cycles Ltd (CORPORATION; ONTARIO, CANADA)"
+          ],
+          "publishForOppositionDate": "2024-01-02",
+          "registrationDate": "2024-03-19",
+          "registrationId": "7000002",
+          "registrationType": [
+            "PRINCIPAL"
+          ],
+          "statusCode": 630,
+          "statusDescription": "REGISTERED",
+          "translate": null,
+          "wordmark": "PURPLE TEAPOT"
+        }
+      },
+      {
+        "index": "tmsearch-index-v2",
+        "type": "_doc",
+        "id": "90000004",
+        "score": null,
+        "source": {
+          "abandonDate": null,
+          "alive": true,
+          "cancelDate": null,
+          "currentBasis": [
+            "1b"
+          ],
+          "filedDate": "2022-05-05T00:00:00",
+          "goodsAndServices": [
+            "IC 021: Drinking glasses."
+          ],
+          "internationalClass": [
+            "IC 021"
+          ],
+          "ownerName": [
+            "Example Glass Co. (CORPORATION; MAINE, USA)"
+          ],
+          "publishForOppositionDate": "2023-01-03",
+          "registrationDate": "2023-03-21",
+          "registrationId": "7000003",
+          "registrationType": [
+            "PRINCIPAL"
+          ],
+          "statusCode": 630,
+          "statusDescription": "REGISTERED",
+          "translate": null,
+          "wordmark": "GREEN WINDOW"
+        }
+      }
+    ]
+  }
+}
