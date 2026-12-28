@@ -50,6 +50,8 @@ pub struct Office {
     max_age: Duration,
     base: Option<String>,
     key: Option<String>,
+    /// The API answered 404 in this run, so the public page is asked instead.
+    key_failed: Cell<bool>,
     verbose: bool,
     sent: Cell<u32>,
 }
@@ -91,6 +93,7 @@ impl Office {
             max_age,
             base,
             key: std::env::var(KEY_VAR).ok().filter(|k| !k.trim().is_empty()),
+            key_failed: Cell::new(false),
             verbose,
             sent: Cell::new(0),
         })
@@ -117,16 +120,29 @@ impl Office {
     }
 
     /// One case's status page: from the office's API with a key, else its public page.
+    ///
+    /// The API answers 404 to a key it does not know, as for a missing case, so its 404 decides
+    /// nothing and the public page is asked.
     pub fn status(&self, serial: &str) -> Result<(Answer, &'static str), CliError> {
-        if let Some(key) = &self.key {
+        if let Some(key) = self.key.as_ref().filter(|_| !self.key_failed.get()) {
             let url = self.url(
                 STATUS_API_HOST,
                 &format!("/ts/cd/casestatus/sn{serial}/content.html"),
             );
             let got = self.cached("status-api", &format!("GET {url}"), |c| {
                 c.get(&url).header("USPTO-API-KEY", key.trim())
-            })?;
-            return Ok((got, "TSDR API"));
+            });
+            match got {
+                Err(e) if matches!(e.base(), CliError::NotFound(_)) => {
+                    self.key_failed.set(true);
+                    eprintln!(
+                        "note: the TSDR API answered 404, which it also does for a key it does not \
+                         know; using the public status page. {KEY_VAR} takes a key from \
+                         https://account.uspto.gov/profile/api-manager, not from data.uspto.gov"
+                    );
+                }
+                got => return Ok((got?, "TSDR API")),
+            }
         }
         let url = self.url(STATUS_HOST, &format!("/statusview/sn{serial}"));
         let got = self.cached("status", &format!("GET {url}"), |c| c.get(&url))?;

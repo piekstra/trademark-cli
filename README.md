@@ -80,14 +80,16 @@ own notice decides: read it.
 |---|---|---|
 | The index behind [tmsearch.uspto.gov](https://tmsearch.uspto.gov) | `check`, `watch run` | public, without a documented contract |
 | [TSDR](https://tsdr.uspto.gov) public status page | `status`, `deadlines`, filings | public |
-| [TSDR API](https://developer.uspto.gov/api-catalog/tsdr-data-api) | the same, when `TSDR_API_KEY` is set | official, free key |
+| [TSDR API](docs/api.md#the-tsdr-api) | the same, when `TSDR_API_KEY` is set | official, free key |
 
 The office has no official way to search by name; [docs/api.md](docs/api.md) has the details. The
 tool sends one request at a time with a pause, keeps answers, names itself honestly, and stops when
 the office refuses it or shows a bot check. After a refusal it asks that host nothing for an hour.
 
 A key for the TSDR API is free with a USPTO.gov account, from the
-[API Key Manager](https://account.uspto.gov/api-manager/). Give it in the environment only:
+[API Key Manager](https://account.uspto.gov/profile/api-manager). A key from
+the Open Data Portal (data.uspto.gov) is another key and does not work here. Give it in the
+environment only:
 
 ```sh
 TSDR_API_KEY="$(security find-generic-password -s uspto-tsdr -a api-key -w)" trademark deadlines

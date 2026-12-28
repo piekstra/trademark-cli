@@ -4,8 +4,8 @@
 
 | Way | What it gives | Access | Used |
 |---|---|---|---|
-| [TSDR API](https://developer.uspto.gov/api-catalog/tsdr-data-api), `tsdrapi.uspto.gov` | one case by number | free key from the [API Key Manager](https://account.uspto.gov/api-manager/), in the `USPTO-API-KEY` header; 60 requests a minute per key, 4 for PDF and ZIP | with `TSDR_API_KEY` |
-| [Open Data Portal](https://data.uspto.gov), `api.uspto.gov` | bulk files, among them each day's applications | a key tied to a USPTO.gov account with verified identity; 401 without it | no |
+| [TSDR API](#the-tsdr-api), `tsdrapi.uspto.gov` | one case by number | free key from the [API Key Manager](https://account.uspto.gov/profile/api-manager), in the `USPTO-API-KEY` header; 60 requests a minute per key, 4 for PDF and ZIP | with `TSDR_API_KEY` |
+| [Open Data Portal](https://data.uspto.gov), `api.uspto.gov` | bulk files, among them each day's applications | its own key, in the `X-API-KEY` header, tied to a USPTO.gov account; 401 without it | no |
 | Status page, `tsdr.uspto.gov/statusview/sn<serial>` | one case by number, as HTML | public | without a key |
 | Search index, `tmsearch.uspto.gov/prod-stage-v1-0-0/tmsearch` | search by words, classes, goods and dates | public; the office's own search page uses it | `check`, `watch run` |
 
@@ -56,6 +56,18 @@ A POST with an Elasticsearch body. Queries use the office's
 - `Registration number` addresses (`rn...`) are not used; the index gives the serial number.
 - A date that is on the page and does not read is an error, so it cannot turn into "no deadline".
 
+## The TSDR API
+
+- The key comes from <https://account.uspto.gov/profile/api-manager>, signed in with a USPTO.gov account.
+  The office's own 401 message names `account.uspto.gov/api-manager/`, which shows a 404 page, and its
+  old API catalog, which redirects to the Open Data Portal's front page.
+- The Open Data Portal issues its own key, at `data.uspto.gov/apikey`. Neither its menu nor its key
+  covers TSDR.
+- `content.html` has the same form as the public status page and gives the same data.
+- Without a key it answers 401. With a key it does not know it answers 404 with
+  `BACKEND RESPONSE STATUS: 404`, the same for an invented key and for one from the Open Data Portal.
+  A 404 therefore does not say that a case is missing, and the tool asks the public page.
+
 ## Deadline rules
 
 `src/rules.rs` holds the rules, each with its page on uspto.gov, and `RULES_READ` the day they were
@@ -64,8 +76,6 @@ history.
 
 ## Not verified
 
-- The TSDR API's `content.html` with a real key. It is taken to have the status page's form, and an
-  answer in another form is an error.
 - The history wording for a granted extension of time to answer an office action. The report says to
   check it.
 
