@@ -34,6 +34,11 @@ pub struct Deadline {
     /// Last day with a fee: a grace period or a paid extension.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub latest: Option<String>,
+    /// `latest` holds only with an extension asked for before `due`.
+    pub latest_needs_extension: bool,
+    /// The due date is past. `latest` can still be ahead.
+    pub due_passed: bool,
+    /// Every date is past.
     pub overdue: bool,
     pub optional: bool,
     /// The office's date it is counted from.
@@ -49,10 +54,20 @@ struct Draft {
     opens: Option<Civil>,
     due: Option<Civil>,
     latest: Option<Civil>,
+    needs_extension: bool,
     from: String,
     rule: String,
     source: &'static str,
     notes: Vec<String>,
+}
+
+/// Whether `due` is past, with a weekend carried to Monday. Holidays are not known here.
+fn passed(due: Civil, today: Civil) -> bool {
+    let mut last = due;
+    while weekend(last).is_some() {
+        last = pk_cli_core::dates::add_days(last, 1);
+    }
+    last < today
 }
 
 impl Draft {
@@ -63,11 +78,20 @@ impl Draft {
                 "the due date is a {day}: the office takes a filing on the next business day"
             ));
         }
+        let due_passed = self.due.is_some_and(|d| passed(d, today));
+        if due_passed && self.needs_extension && self.latest.is_some() {
+            self.notes.push(
+                "the first date has passed: the later one holds only if an extension was asked for in time; none is counted here"
+                    .into(),
+            );
+        }
         Deadline {
             opens: self.opens.map(fmt_iso),
             due: self.due.map(fmt_iso),
             latest: self.latest.map(fmt_iso),
-            overdue: last.is_some_and(|d| d < today),
+            latest_needs_extension: self.latest.is_some() && self.needs_extension,
+            due_passed,
+            overdue: last.is_some_and(|d| passed(d, today)),
             optional: self.due.is_none(),
             what: self.what,
             from: self.from,
@@ -181,6 +205,7 @@ fn office_action(case: &Case) -> Option<Draft> {
             opens: None,
             due: Some(pk_cli_core::dates::add_days(event.date, 30)),
             latest: None,
+            needs_extension: false,
             from: on(event),
             rule: "30 days from issue, or until the statement of use period ends".into(),
             source: USE,
@@ -213,6 +238,7 @@ fn office_action(case: &Case) -> Option<Draft> {
         opens: None,
         due: Some(due),
         latest,
+        needs_extension: true,
         from: on(event),
         rule: if case.madrid {
             "six months from issue for a Madrid application; no extension".into()
@@ -269,6 +295,7 @@ fn statement_of_use(case: &Case) -> Option<Draft> {
         opens: None,
         due: Some(add_months(allowed, 6 * (granted + 1))),
         latest: (granted < 5).then(|| add_months(allowed, 36)),
+        needs_extension: true,
         from: format!("notice of allowance on {}", fmt_iso(allowed)),
         rule: "six months from the notice of allowance, and six more for each of up to five extensions, each asked for before the current period ends; use must be shown within three years of the notice"
             .into(),
@@ -285,6 +312,7 @@ fn opposition(case: &Case, today: Civil) -> Option<Draft> {
         opens: Some(published),
         due: Some(ends),
         latest: None,
+        needs_extension: false,
         from: format!("publication on {}", fmt_iso(published)),
         rule:
             "a notice of opposition, or a request for more time, within 30 days after publication"
@@ -313,6 +341,7 @@ fn revival(case: &Case, today: Civil) -> Option<Draft> {
         opens: None,
         due: Some(due),
         latest: None,
+        needs_extension: false,
         from,
         rule: "two months from the issue date of the notice of abandonment, if the delay was unintentional"
             .into(),
@@ -341,6 +370,7 @@ fn post_registration_action(case: &Case) -> Option<Draft> {
         opens: None,
         due: Some(add_months(event.date, 6)),
         latest: None,
+        needs_extension: false,
         from: on(event),
         rule: "six months from issue".into(),
         source: FORMS,
@@ -406,6 +436,7 @@ fn maintenance(case: &Case, registered: Civil, today: Civil) -> Vec<Draft> {
                 opens: Some(opens),
                 due: Some(years(end)),
                 latest: Some(grace),
+                needs_extension: false,
                 from: from.clone(),
                 rule: rule.into(),
                 source: KEEP,
@@ -424,6 +455,7 @@ fn maintenance(case: &Case, registered: Civil, today: Civil) -> Vec<Draft> {
             opens: Some(fifth),
             due: None,
             latest: None,
+            needs_extension: false,
             from,
             rule: "optional; after five years in a row of use since registration, on the Principal Register".into(),
             source: KEEP,
@@ -477,6 +509,27 @@ mod tests {
         c.madrid = true;
         assert_eq!(due(&c, TODAY)[0].1.as_deref(), Some("2027-05-02"));
         assert_eq!(due(&c, TODAY)[0].2, None);
+    }
+
+    #[test]
+    fn a_passed_date_says_that_the_extension_had_to_be_asked_for() {
+        // Due 2026-11-21, a Saturday, so the office takes it until Monday the 23rd.
+        let c = case(&[((2026, 8, 21), "FINAL REFUSAL E-MAILED")]);
+        let on_time = &deadlines(&c, (2026, 11, 23))[0];
+        assert!(!on_time.due_passed && !on_time.overdue);
+        let late = &deadlines(&c, (2026, 11, 24))[0];
+        assert!(late.due_passed && late.latest_needs_extension && !late.overdue);
+        assert!(late.notes.iter().any(|n| n.contains("asked for in time")));
+        assert!(deadlines(&c, (2027, 3, 1))[0].overdue);
+    }
+
+    #[test]
+    fn a_grace_period_needs_no_extension() {
+        let mut c = case(&[((2020, 12, 1), "REGISTERED-PRINCIPAL REGISTER")]);
+        c.registered = Some((2020, 12, 1));
+        let d = &deadlines(&c, TODAY)[0];
+        assert!(d.due_passed && !d.overdue && !d.latest_needs_extension);
+        assert!(!d.notes.iter().any(|n| n.contains("extension")));
     }
 
     #[test]
