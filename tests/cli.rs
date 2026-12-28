@@ -23,6 +23,7 @@ enum Mood {
     Partial,
     Challenge,
     Stale,
+    UnknownKey,
 }
 
 struct Request {
@@ -62,6 +63,9 @@ fn answer(mood: Mood, line: &str, body: &str) -> (u16, String) {
             ),
             _ => (200, fixture("search.json")),
         };
+    }
+    if mood == Mood::UnknownKey && line.contains("/ts/cd/") {
+        return (404, "BACKEND RESPONSE STATUS: 404".into());
     }
     if line.contains("sn90000001") {
         (200, fixture("status-registered.html"))
@@ -440,6 +444,31 @@ fn a_key_goes_in_a_header_and_is_never_shown() {
         .line
         .starts_with("GET /ts/cd/casestatus/sn90000002/content.html "));
     assert!(seen[0].head.contains(&format!("uspto-api-key: {key}")));
+}
+
+#[test]
+fn a_key_the_api_does_not_know_falls_back_to_the_public_page() {
+    let o = Office::start();
+    o.set(Mood::UnknownKey);
+    let key = "example-key-value";
+    let out = o
+        .command()
+        .env("TSDR_API_KEY", key)
+        .args(["status", "90000001", "90000002", "--json"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["items"].as_array().unwrap().len(), 2);
+    let err = String::from_utf8(out.stderr).unwrap();
+    assert_eq!(err.matches("TSDR API answered 404").count(), 1, "{err}");
+    let seen = o.seen.lock().unwrap();
+    let lines: Vec<_> = seen.iter().map(|r| r.line.as_str()).collect();
+    assert_eq!(lines.len(), 3, "{lines:?}");
+    assert!(lines[0].starts_with("GET /ts/cd/casestatus/sn90000001/"));
+    assert!(lines[1].starts_with("GET /statusview/sn90000001 "));
+    assert!(lines[2].starts_with("GET /statusview/sn90000002 "));
+    assert!(seen[1..].iter().all(|r| !r.head.contains(key)));
 }
 
 #[test]
